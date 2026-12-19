@@ -1,12 +1,15 @@
 'use client'
 
+import { Plus } from 'lucide-react'
 import Image from 'next/image'
+import type { ReactNode } from 'react'
 
 import DefaultAvatar from '@/components/DefaultAvatar'
 import { EnrichedRelationship } from '@/components/relationship/relationshipTypes'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { sortRelationshipGroup } from '@/utils/relationshipOrder'
+import type { RelationshipDirection } from '@/utils/relationships/shared'
 import { getAvatarBg } from '@/utils/styleHelpers'
 
 interface RelationshipListProps {
@@ -15,6 +18,10 @@ interface RelationshipListProps {
   canEdit: boolean
   onPersonClick: (id: string) => void
   onDelete: (relId: string) => void
+  /** Adds to a group; its "+" buttons are hidden when absent. */
+  onAdd?: (group: RelationshipDirection) => void
+  /** The open add form, shown below the group it was opened from. */
+  form?: { group: RelationshipDirection; content: ReactNode } | null
 }
 
 const GROUP_ORDER = ['parent', 'spouse', 'child', 'child_in_law'] as const
@@ -24,7 +31,9 @@ export default function RelationshipList({
   isAdmin,
   canEdit,
   onPersonClick,
-  onDelete
+  onDelete,
+  onAdd,
+  form
 }: RelationshipListProps) {
   const avatarUrl = useAvatarUrl()
   const { t } = useI18n()
@@ -46,7 +55,10 @@ export default function RelationshipList({
         if (group === 'child') title = t('relationChildren')
         if (group === 'child_in_law') title = t('relationInLawChildren')
 
-        if (items.length === 0 && !isAdmin) return null // Hide empty sections for members? Or show empty state?
+        // Children-in-law come from the children's marriages: nothing to add.
+        const canAdd = canEdit && group !== 'child_in_law'
+        // Viewers do not see empty groups; editors need them to add someone.
+        if (items.length === 0 && !isAdmin && !canAdd) return null
 
         return (
           <div
@@ -54,6 +66,16 @@ export default function RelationshipList({
             className='border-b border-stone-100 pb-4 last:border-0'>
             <h4 className='mb-3 flex items-center justify-between text-base font-semibold text-stone-700'>
               {title}
+              {canAdd && onAdd && (
+                <button
+                  type='button'
+                  onClick={() => onAdd(group)}
+                  title={t('addRelationshipTo', { group: title })}
+                  aria-label={t('addRelationshipTo', { group: title })}
+                  className='flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800 transition-colors hover:bg-amber-200 print:hidden'>
+                  <Plus className='size-4' aria-hidden='true' />
+                </button>
+              )}
             </h4>
             {items.length > 0 ? (
               <ul className='space-y-3'>
@@ -130,6 +152,7 @@ export default function RelationshipList({
                 {t('noFamilyInfo')}
               </p>
             )}
+            {form?.group === group && form.content}
           </div>
         )
       })}

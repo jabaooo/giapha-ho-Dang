@@ -384,7 +384,6 @@ export const messages = {
     regionalTerm13Other: 'sui gia',
     statisticsDescription: 'Tổng quan dữ liệu và biểu đồ phân tích',
     galleryDescriptionShort: 'Lưu giữ và chia sẻ hình ảnh, kỷ niệm dòng họ',
-    aboutDescriptionShort: 'Thông tin về ứng dụng và đội ngũ phát triển',
     manageUsersDescription: 'Phê duyệt tài khoản và phân quyền',
     manageUsersLoadError:
       'Không tải được danh sách người dùng. Nếu vừa cập nhật mã nguồn, hãy chạy migration ở trang Nâng cấp hệ thống (/dashboard/upgrade) rồi thử lại.',
@@ -482,13 +481,8 @@ export const messages = {
     lineageOrder: 'Thứ tự gia phả',
     backupRestore: 'Sao lưu & Phục hồi',
     upgrade: 'Nâng cấp hệ thống',
-    about: 'Giới thiệu',
     logout: 'Đăng xuất',
     processing: 'Đang xử lý...',
-    back: 'Quay lại',
-    footerBy: 'bởi',
-    footerDisclaimer:
-      'Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác hơn.',
     pendingTitle: 'Tài khoản chờ duyệt',
     pendingDescription:
       'Tài khoản của bạn đã được đăng ký thành công. Tuy nhiên, hệ thống yêu cầu Quản trị viên kích hoạt tài khoản của bạn trước khi bạn có thể xem các thông tin gia đình.',
@@ -546,27 +540,6 @@ export const messages = {
     unexpectedError: 'Đã xảy ra lỗi không mong muốn',
     oauthNotConfigured:
       'Đăng nhập với {provider} chưa được cấu hình trên hệ thống.',
-    aboutTitle: 'Giới thiệu dự án',
-    aboutDescription:
-      '{siteName} là một giải pháp mã nguồn mở được thiết kế giúp các dòng họ, gia đình tự xây dựng và quản lý cây phả hệ của riêng mình. Dự án giúp bảo tồn và truyền đạt lại thông tin cội nguồn một cách trực quan, hiện đại, và đặc biệt là an toàn.',
-    privacyTitle: 'Tuyên bố từ chối trách nhiệm & Quyền riêng tư',
-    sourceOnly:
-      'Dự án này chỉ cung cấp mã nguồn (source code). Không có bất kỳ dữ liệu cá nhân nào được thu thập hay lưu trữ bởi tác giả.',
-    selfHostedTitle: 'Tự lưu trữ hoàn toàn (Self-hosted):',
-    selfHostedText:
-      'Khi bạn triển khai ứng dụng, toàn bộ dữ liệu gia phả được lưu trữ trong tài khoản Supabase của chính bạn. Tác giả dự án không có quyền truy cập vào database đó.',
-    noDataTitle: 'Không thu thập dữ liệu:',
-    noDataText:
-      'Không có analytics, tracking, telemetry hay bất kỳ hình thức thu thập thông tin người dùng nào được tích hợp trong mã nguồn.',
-    dataControlTitle: 'Bạn kiểm soát dữ liệu của bạn:',
-    dataControlText:
-      'Mọi dữ liệu gia đình và thông tin thành viên nằm hoàn toàn trong cơ sở dữ liệu Supabase mà bạn tạo và quản lý. Bạn có thể xóa, xuất hoặc di chuyển dữ liệu bất cứ lúc nào.',
-    demoTitle: 'Demo công khai:',
-    demoText:
-      'Trang demo sử dụng dữ liệu mẫu hư cấu, không chứa thông tin của người thật. Không nên nhập thông tin cá nhân thật vào trang demo.',
-    contactTitle: 'Liên hệ & Góp ý',
-    contactText:
-      'Nếu bạn có thắc mắc, đề xuất tính năng hoặc muốn báo lỗi khi sử dụng phần mềm, vui lòng gửi email về địa chỉ:',
     show: 'Hiển thị',
     display: 'HIỂN THỊ',
     minimal: 'Tối giản',
@@ -1152,6 +1125,15 @@ export const messages = {
     deletingProfile: 'Đang xoá...',
     deleteProfile: 'Xoá hồ sơ',
     deleteProfileError: 'Đã xảy ra lỗi khi xoá hồ sơ.',
+    deleteMemberTitle: 'Xoá {name}?',
+    deleteMemberBody:
+      'Hồ sơ, ảnh đại diện và thông tin riêng tư của người này sẽ bị xoá. Hành động này không thể hoàn tác.',
+    deleteMemberLinks: '{count} quan hệ gia đình của người này cũng bị gỡ.',
+    deleteMemberLinks_one: '{count} quan hệ gia đình của người này cũng bị gỡ.',
+    deleteMemberChildren:
+      'Người này có {count} con. Hồ sơ các con vẫn được giữ, nhưng nhánh của họ có thể bị tách khỏi cây.',
+    deleteMemberChildren_one:
+      'Người này có {count} con. Hồ sơ người con vẫn được giữ, nhưng nhánh đó có thể bị tách khỏi cây.',
     upgradeCheckTitle: 'Kiểm tra và nâng cấp',
     upgradeRefreshError: 'Không thể kiểm tra trạng thái nâng cấp lúc này.',
     databaseUpdated: 'Database đã được cập nhật.',
@@ -1291,21 +1273,20 @@ export const messages = {
     adoptedChild: 'Con nuôi',
     deleteRelationship: 'Xóa mối quan hệ',
     addRelationship: 'Thêm quan hệ',
-    addChildren: 'Thêm con',
-    addSpouse: 'Thêm vợ/chồng',
-    relationshipAddTitle: 'Thêm quan hệ mới',
+    addRelationshipTo: 'Thêm quan hệ: {group}',
+    relationshipRole: 'Người được chọn là gì của {name}?',
+    relationChild: 'Con',
     relationshipNote: 'Ghi chú mối quan hệ (tuỳ chọn)',
-    relationshipNotePlaceholder: 'VD: Vợ cả, Vợ hai, Chồng trước...',
-    relationshipType: 'Loại quan hệ',
-    relationParentOption: 'Người này là Con của...',
-    relationSpouseOption: 'Người này là Vợ/Chồng của...',
-    relationChildOption: 'Người này là Bố/Mẹ của...',
+    relationshipNotePlaceholder: 'VD: Vợ cả, Vợ hai...',
     relationshipDetails: 'Chi tiết',
     biologicalChild: 'Con ruột',
-    searchRelative: 'Tìm người thân',
-    searchRelativePlaceholder: 'Nhập tên để tìm...',
-    searchResults: 'Kết quả tìm kiếm',
-    recentMembers: 'Thành viên vừa thêm gần đây',
+    pickExistingMember: 'Chọn người đã có trong cây',
+    pickExistingPlaceholder: 'Chọn trong danh sách hoặc nhập tên để lọc...',
+    pickerGeneration: 'Thành viên đời {n}',
+    pickerAnyGeneration: 'Thành viên đã thêm',
+    pickerNoCandidates:
+      'Chưa có ai phù hợp. Vợ/chồng phải khác giới, cùng đời và người vợ chưa có chồng; bố/mẹ phải trên một đời, con phải dưới một đời và con ruột chỉ có một bố, một mẹ. Nếu đời hoặc giới tính ghi sai, hãy sửa ở hồ sơ của người đó.',
+    createNewMember: 'Chưa có trong cây? Tạo người mới',
     selectedPerson: 'Đã chọn: {name}',
     save: 'Lưu',
     addBulkChildren: 'Thêm nhanh nhiều con',
@@ -1321,7 +1302,7 @@ export const messages = {
     addQuickSpouse: 'Thêm nhanh vợ/chồng',
     optionalBirthYear: 'Năm sinh (Tuỳ chọn)',
     birthYearExample: 'VD: 1980',
-    relationshipNoteExample: 'Ghi chú mối quan hệ (Ví dụ: Vợ cả, Chồng thứ...)',
+    relationshipNoteExample: 'Ghi chú mối quan hệ (Ví dụ: Vợ cả, Vợ hai...)',
     optional: 'Tuỳ chọn...',
     autoGenderNote:
       '* Giới tính sẽ tự động gán là {gender} (dựa theo giới tính người hiện tại).',
@@ -1342,6 +1323,14 @@ export const messages = {
       'Năm sinh không hợp lệ: chỉ nhập số nguyên từ 1 trở lên (ví dụ 1990).',
     relationshipBirthYearInFuture:
       'Năm sinh không được sau năm nay. Kiểm tra lại năm.',
+    relationshipSameGenderSpouse:
+      'Không thể thêm: vợ chồng phải là hai người khác giới.',
+    relationshipWifeAlreadyMarried:
+      'Không thể thêm: người vợ đã có chồng. Nếu quan hệ đó ghi sai, hãy xoá nó trước.',
+    relationshipSpouseGenerationMismatch:
+      'Không thể thêm: vợ chồng phải cùng một đời.',
+    relationshipChildGenerationMismatch:
+      'Không thể thêm: người con phải dưới bố/mẹ đúng một đời.',
     relationshipInvalidBirthOrder:
       'Thứ tự con không hợp lệ: chỉ nhập số nguyên từ 1 trở lên.',
     memberBornBeforeParent:
@@ -1798,7 +1787,6 @@ export const messages = {
     regionalTerm13Other: 'sui gia',
     statisticsDescription: 'Overview data and analytical charts',
     galleryDescriptionShort: 'Preserve and share family photos and memories',
-    aboutDescriptionShort: 'Information about the app and development team',
     manageUsersDescription: 'Approve accounts and manage permissions',
     manageUsersLoadError:
       "Couldn't load the user list. If you just updated the code, run the migrations on the System upgrade page (/dashboard/upgrade), then try again.",
@@ -1897,13 +1885,8 @@ export const messages = {
     lineageOrder: 'Lineage order',
     backupRestore: 'Backup & restore',
     upgrade: 'System upgrade',
-    about: 'About',
     logout: 'Log out',
     processing: 'Processing...',
-    back: 'Back',
-    footerBy: 'by',
-    footerDisclaimer:
-      'Content may contain omissions. Please contribute to make the family tree more accurate.',
     pendingTitle: 'Account pending approval',
     pendingDescription:
       'Your account was registered successfully. However, an administrator must activate it before you can view family information.',
@@ -1960,27 +1943,6 @@ export const messages = {
     authEmailInvalid: 'The email address is invalid.',
     unexpectedError: 'An unexpected error occurred',
     oauthNotConfigured: '{provider} sign-in is not configured on this system.',
-    aboutTitle: 'About the project',
-    aboutDescription:
-      '{siteName} is an open-source solution that helps families build and manage their own family tree. It preserves and presents family history in a visual, modern, and secure way.',
-    privacyTitle: 'Disclaimer & privacy',
-    sourceOnly:
-      'This project provides source code only. The author does not collect or store any personal data.',
-    selfHostedTitle: 'Fully self-hosted:',
-    selfHostedText:
-      'When you deploy the application, all family tree data is stored in your own Supabase account. The project author has no access to that database.',
-    noDataTitle: 'No data collection:',
-    noDataText:
-      'The source code includes no analytics, tracking, telemetry, or other form of user data collection.',
-    dataControlTitle: 'You control your data:',
-    dataControlText:
-      'All family data and member information stays in the Supabase database you create and manage. You can delete, export, or move it at any time.',
-    demoTitle: 'Public demo:',
-    demoText:
-      'The demo uses fictional sample data and contains no real-person information. Do not enter real personal information on the demo site.',
-    contactTitle: 'Contact & feedback',
-    contactText:
-      'For questions, feature suggestions, or bug reports, please email:',
     show: 'Show',
     display: 'DISPLAY',
     minimal: 'Minimal',
@@ -2571,6 +2533,15 @@ export const messages = {
     deletingProfile: 'Deleting...',
     deleteProfile: 'Delete profile',
     deleteProfileError: 'An error occurred while deleting the profile.',
+    deleteMemberTitle: 'Delete {name}?',
+    deleteMemberBody:
+      'The profile, its photo and private details will be deleted. This action cannot be undone.',
+    deleteMemberLinks: '{count} family relationships will also be removed.',
+    deleteMemberLinks_one: '{count} family relationship will also be removed.',
+    deleteMemberChildren:
+      'This person has {count} children. Their profiles are kept, but their branches may be separated from the tree.',
+    deleteMemberChildren_one:
+      'This person has {count} child. The child’s profile is kept, but that branch may be separated from the tree.',
     upgradeCheckTitle: 'Check and upgrade',
     upgradeRefreshError: 'Could not check the upgrade status right now.',
     databaseUpdated: 'Database was updated.',
@@ -2710,22 +2681,20 @@ export const messages = {
     adoptedChild: 'Adopted child',
     deleteRelationship: 'Delete relationship',
     addRelationship: 'Add relationship',
-    addChildren: 'Add children',
-    addSpouse: 'Add spouse',
-    relationshipAddTitle: 'Add new relationship',
+    addRelationshipTo: 'Add relationship: {group}',
+    relationshipRole: 'What is the chosen person to {name}?',
+    relationChild: 'Child',
     relationshipNote: 'Relationship note (optional)',
-    relationshipNotePlaceholder:
-      'Example: First wife, second wife, former husband...',
-    relationshipType: 'Relationship type',
-    relationParentOption: 'This person is a child of...',
-    relationSpouseOption: 'This person is the spouse of...',
-    relationChildOption: 'This person is a parent of...',
+    relationshipNotePlaceholder: 'Example: First wife, second wife...',
     relationshipDetails: 'Details',
     biologicalChild: 'Biological child',
-    searchRelative: 'Find a relative',
-    searchRelativePlaceholder: 'Enter a name to search...',
-    searchResults: 'Search results',
-    recentMembers: 'Recently added members',
+    pickExistingMember: 'Choose someone already in the tree',
+    pickExistingPlaceholder: 'Pick from the list or type a name to filter...',
+    pickerGeneration: 'Members of generation {n}',
+    pickerAnyGeneration: 'Members already added',
+    pickerNoCandidates:
+      'Nobody fits yet. Spouses must be of different genders and the same generation, and the wife must not have a husband yet; a parent is one generation up, a child one down, and a biological child has one father and one mother. If a generation or gender is wrong, correct it in that person’s profile.',
+    createNewMember: 'Not in the tree yet? Create a new person',
     selectedPerson: 'Selected: {name}',
     save: 'Save',
     addBulkChildren: 'Quick add multiple children',
@@ -2742,7 +2711,7 @@ export const messages = {
     optionalBirthYear: 'Birth year (optional)',
     birthYearExample: 'Example: 1980',
     relationshipNoteExample:
-      'Relationship note (Example: First wife, second husband...)',
+      'Relationship note (Example: First wife, second wife...)',
     optional: 'Optional...',
     autoGenderNote:
       '* Gender will be automatically set to {gender} (based on the current person’s gender).',
@@ -2763,6 +2732,14 @@ export const messages = {
       'Invalid birth year: enter a whole number from 1 up (for example 1990).',
     relationshipBirthYearInFuture:
       'The birth year cannot be after this year. Check the year.',
+    relationshipSameGenderSpouse:
+      'Cannot add: spouses must be of different genders.',
+    relationshipWifeAlreadyMarried:
+      'Cannot add: the wife already has a husband. If that link is wrong, remove it first.',
+    relationshipSpouseGenerationMismatch:
+      'Cannot add: spouses must be of the same generation.',
+    relationshipChildGenerationMismatch:
+      'Cannot add: a child must be exactly one generation below the parent.',
     relationshipInvalidBirthOrder:
       'Invalid birth order: enter a whole number from 1 up.',
     memberBornBeforeParent:

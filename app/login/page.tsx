@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, m } from 'framer-motion'
-import { ArrowLeft, Info, KeyRound, Mail, Shield } from 'lucide-react'
+import { ArrowLeft, KeyRound, Mail, Shield } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
@@ -18,7 +18,6 @@ import {
   SsoNotice
 } from '@/components/auth/AuthFormParts'
 import SsoButtons from '@/components/auth/SsoButtons'
-import Footer from '@/components/Footer'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { authErrorKey } from '@/utils/authErrors'
@@ -192,12 +191,6 @@ export default function LoginPage() {
 
         <div className='flex shrink-0 items-center gap-2 sm:gap-3'>
           <LanguageSwitcher />
-          <Link
-            href='/about'
-            className='group flex items-center gap-2 rounded-full border border-stone-200 bg-white/60 px-4 py-2.5 text-sm font-medium text-stone-500 transition-colors duration-300 hover:border-stone-300 hover:text-stone-900 sm:px-5'>
-            <Info className='size-4 transition-transform group-hover:scale-110' />
-            {t('about')}
-          </Link>
         </div>
       </header>
 
@@ -302,8 +295,6 @@ export default function LoginPage() {
           </form>
         </m.div>
       </div>
-
-      <Footer className='relative z-10 mt-auto border-none bg-transparent' />
     </div>
   )
 }

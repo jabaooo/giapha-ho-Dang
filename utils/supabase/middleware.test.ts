@@ -237,9 +237,8 @@ describe('updateSession', () => {
     expect(profileProbes).toBe(2)
   })
 
-  test('public pages never probe the schema', async () => {
+  test('the public home page never probes the schema', async () => {
     await updateSession(request('/'))
-    await updateSession(request('/about'))
     expect(profileProbes).toBe(0)
   })
 })

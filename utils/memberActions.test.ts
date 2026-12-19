@@ -63,8 +63,11 @@ mock.module('next/navigation', () => ({ redirect }))
 // (utils/memberFormSubmit.test.ts) has mocked '@/app/actions/member': bun
 // keeps module mocks for the whole run.
 const realActions = '../app/actions/member.ts?real'
-const { deleteMemberProfile, updateDescendantGenerationsAction } =
-  (await import(realActions)) as typeof import('@/app/actions/member')
+const {
+  deleteLinkedMember,
+  deleteMemberProfile,
+  updateDescendantGenerationsAction
+} = (await import(realActions)) as typeof import('@/app/actions/member')
 
 beforeEach(() => {
   user = { id: 'u1' }
@@ -77,6 +80,7 @@ beforeEach(() => {
 })
 
 const writers = {
+  deleteLinkedMember: () => deleteLinkedMember(MEMBER_ID),
   deleteMemberProfile: () => deleteMemberProfile(MEMBER_ID),
   updateDescendantGenerationsAction: () =>
     updateDescendantGenerationsAction(MEMBER_ID, 1)
@@ -171,6 +175,37 @@ describe('deleteMemberProfile', () => {
       'NEXT_REDIRECT /dashboard/members'
     )
     expect(revalidatePath).toHaveBeenCalledWith('/dashboard/members')
+  })
+})
+
+describe('deleteLinkedMember', () => {
+  test('refuses an id that is not a UUID', async () => {
+    expect(await deleteLinkedMember('x')).toEqual({ error: vi.invalidProfile })
+    expect(calls).toEqual([])
+  })
+
+  test('deletes a member who has relationships, without a redirect', async () => {
+    respond = (call) => {
+      if (call.op === 'delete') return { data: [{ id: MEMBER_ID }] }
+      if (call.table === 'relationships') return { data: [{ id: 'r1' }] }
+      return { data: { avatar_url: null } }
+    }
+    expect(await deleteLinkedMember(MEMBER_ID)).toEqual({ success: true })
+    const deletes = calls.filter((c) => c.op === 'delete')
+    expect(deletes.map((c) => [c.table, c.filters])).toEqual([
+      ['persons', [['eq', 'id', MEMBER_ID]]]
+    ])
+    expect(revalidatePath).toHaveBeenCalledWith('/dashboard/members')
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  test('reports a row that row-level security would not delete', async () => {
+    respond = (call) =>
+      call.op === 'delete' ? { data: [] } : { data: { avatar_url: null } }
+    expect(await deleteLinkedMember(MEMBER_ID)).toEqual({
+      error: vi.memberDeleteAccessDenied
+    })
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 })
 

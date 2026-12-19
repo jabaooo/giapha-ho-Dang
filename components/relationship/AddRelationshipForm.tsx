@@ -7,23 +7,32 @@ import { Person, RelationshipType } from '@/types'
 import { formatDisplayDate } from '@/utils/dateHelpers'
 import { MAX_NOTE } from '@/utils/limits'
 import { isImeComposing, pickerKeyNavigation } from '@/utils/pickerNavigation'
+import type { RelationshipDirection } from '@/utils/relationships/shared'
 
 interface AddRelationshipFormProps {
   newRelNote: string
   onNoteChange: (value: string) => void
-  newRelDirection: 'parent' | 'child' | 'spouse'
-  onDirectionChange: (value: 'parent' | 'child' | 'spouse') => void
+  personName: string
+  direction: RelationshipDirection
+  onDirectionChange: (value: RelationshipDirection) => void
   newRelType: RelationshipType
   onTypeChange: (value: RelationshipType) => void
   searchTerm: string
   onSearchTermChange: (value: string) => void
-  searchResults: PickerPerson[]
-  recentMembers: PickerPerson[]
+  /** Members that fit, already filtered by `searchTerm`. */
+  options: PickerPerson[]
+  /** Why nobody is listed, when no text is typed. */
+  emptyText: string
+  /** The generation the listed members have, when it is known. */
+  generation: number | null
+  loading: boolean
   selectedTargetId: string | null
   onTargetSelect: (person: PickerPerson) => void
   processing: boolean
   onSave: () => void
   onCancel: () => void
+  /** Opens the form that creates a new person; absent when there is none. */
+  onCreateNew?: () => void
 }
 
 /** The few person fields the relationship picker lists and needs to choose one. */
@@ -36,24 +45,29 @@ export type PickerPerson = Pick<
   | 'birth_month'
   | 'birth_day'
   | 'other_names'
+  | 'generation'
 >
 
 export default function AddRelationshipForm({
   newRelNote,
   onNoteChange,
-  newRelDirection,
+  personName,
+  direction,
   onDirectionChange,
   newRelType,
   onTypeChange,
   searchTerm,
   onSearchTermChange,
-  searchResults,
-  recentMembers,
+  options,
+  emptyText,
+  generation,
+  loading,
   selectedTargetId,
   onTargetSelect,
   processing,
   onSave,
-  onCancel
+  onCancel,
+  onCreateNew
 }: AddRelationshipFormProps) {
   const { t } = useI18n()
   const listId = useId()
@@ -61,13 +75,7 @@ export default function AddRelationshipForm({
   // Escape or a choice hides the list until the text changes again.
   const [dismissed, setDismissed] = useState(false)
 
-  const showingRecent =
-    searchResults.length === 0 &&
-    searchTerm.length === 0 &&
-    !selectedTargetId &&
-    recentMembers.length > 0
-  const options = searchResults.length > 0 ? searchResults : recentMembers
-  const listOpen = !dismissed && (searchResults.length > 0 || showingRecent)
+  const listOpen = !dismissed && !selectedTargetId && options.length > 0
   const optionId = (i: number) => `${listId}-opt-${i}`
 
   const choose = (p: PickerPerson) => {
@@ -88,79 +96,43 @@ export default function AddRelationshipForm({
   return (
     <div className='mt-4 rounded-xl border border-stone-200 bg-stone-50/50 p-4 sm:p-5'>
       <h4 className='mb-3 text-base font-semibold text-stone-800'>
-        {t('relationshipAddTitle')}
+        {t('addRelationship')}
       </h4>
 
       <div className='space-y-3'>
         <div>
           <label
-            htmlFor='rel-note'
-            className='mb-1 block text-sm font-medium text-stone-600'>
-            {t('relationshipNote')}
-          </label>
-          <input
-            id='rel-note'
-            name='rel-note'
-            type='text'
-            placeholder={t('relationshipNotePlaceholder')}
-            maxLength={MAX_NOTE}
-            value={newRelNote}
-            onChange={(e) => onNoteChange(e.target.value)}
-            className='mb-3 block w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 placeholder-stone-500 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'
-          />
-        </div>
-
-        <div>
-          <label
             htmlFor='rel-direction'
             className='mb-1 block text-sm font-medium text-stone-600'>
-            {t('relationshipType')}
+            {t('relationshipRole', { name: personName })}
           </label>
           <select
             id='rel-direction'
             name='rel-direction'
-            value={newRelDirection}
-            onChange={(e) =>
-              onDirectionChange(e.target.value as 'parent' | 'child' | 'spouse')
-            }
+            value={direction}
+            onChange={(e) => {
+              onDirectionChange(e.target.value as RelationshipDirection)
+              setActive(0)
+              setDismissed(false)
+            }}
             className='block w-full max-w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'>
-            <option value='parent'>{t('relationParentOption')}</option>
-            <option value='spouse'>{t('relationSpouseOption')}</option>
-            <option value='child'>{t('relationChildOption')}</option>
+            <option value='spouse'>{t('relationSpouse')}</option>
+            <option value='child'>{t('relationChild')}</option>
+            <option value='parent'>{t('relationParent')}</option>
           </select>
         </div>
-
-        {/* Child Type Sub-selection */}
-        {(newRelDirection === 'child' || newRelDirection === 'parent') && (
-          <div>
-            <label
-              htmlFor='rel-type'
-              className='mb-1 block text-sm font-medium text-stone-600'>
-              {t('relationshipDetails')}
-            </label>
-            <select
-              id='rel-type'
-              name='rel-type'
-              value={newRelType}
-              onChange={(e) => onTypeChange(e.target.value as RelationshipType)}
-              className='block w-full max-w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'>
-              <option value='biological_child'>{t('biologicalChild')}</option>
-              <option value='adopted_child'>{t('adoptedChild')}</option>
-            </select>
-          </div>
-        )}
 
         <div>
           <label
             htmlFor='rel-search'
             className='mb-1 block text-sm font-medium text-stone-600'>
-            {t('searchRelative')}
+            {t('pickExistingMember')}
           </label>
           <input
             id='rel-search'
             name='rel-search'
             type='text'
-            placeholder={t('searchRelativePlaceholder')}
+            placeholder={t('pickExistingPlaceholder')}
             value={searchTerm}
             role='combobox'
             aria-expanded={listOpen}
@@ -174,6 +146,7 @@ export default function AddRelationshipForm({
               setActive(0)
               setDismissed(false)
             }}
+            onClick={() => setDismissed(false)}
             className='block w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 placeholder-stone-500 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'
           />
           {/* Search Results Dropdown */}
@@ -182,9 +155,9 @@ export default function AddRelationshipForm({
               <div
                 id={`${listId}-label`}
                 className='sticky top-0 z-10 border-b border-stone-200 bg-stone-100 px-3 py-1.5 text-sm font-medium text-stone-500'>
-                {searchResults.length > 0
-                  ? t('searchResults')
-                  : t('recentMembers')}
+                {generation == null
+                  ? t('pickerAnyGeneration')
+                  : t('pickerGeneration', { n: generation })}
               </div>
               <ul
                 id={listId}
@@ -221,13 +194,17 @@ export default function AddRelationshipForm({
                         {p.full_name}
                       </span>
                     </div>
-                    <span className='text-sm text-stone-500'>
-                      {formatDisplayDate(
-                        p.birth_year,
-                        p.birth_month,
-                        p.birth_day,
-                        t
-                      )}
+                    <span className='text-right text-sm text-stone-500'>
+                      {p.generation == null
+                        ? t('lineageBookUnknownGeneration')
+                        : t('filterGeneration', { n: p.generation })}
+                      {p.birth_year != null &&
+                        ` · ${formatDisplayDate(
+                          p.birth_year,
+                          p.birth_month,
+                          p.birth_day,
+                          t
+                        )}`}
                     </span>
                   </li>
                 ))}
@@ -237,11 +214,59 @@ export default function AddRelationshipForm({
           <p role='status' aria-live='polite' className='sr-only'>
             {listOpen ? t('pickerResultsCount', { count: options.length }) : ''}
           </p>
+          {loading && (
+            <p role='status' className='mt-2 text-sm text-stone-500'>
+              {t('loadingMember')}
+            </p>
+          )}
+          {!loading && !selectedTargetId && options.length === 0 && (
+            <p role='status' className='mt-2 text-sm text-stone-600'>
+              {searchTerm.trim() ? t('noSearchResults') : emptyText}
+            </p>
+          )}
           {selectedTargetId && (
             <p className='mt-1 text-sm text-green-600'>
               {t('selectedPerson', { name: searchTerm })}
             </p>
           )}
+        </div>
+
+        {/* Child Type Sub-selection */}
+        {direction !== 'spouse' && (
+          <div>
+            <label
+              htmlFor='rel-type'
+              className='mb-1 block text-sm font-medium text-stone-600'>
+              {t('relationshipDetails')}
+            </label>
+            <select
+              id='rel-type'
+              name='rel-type'
+              value={newRelType}
+              onChange={(e) => onTypeChange(e.target.value as RelationshipType)}
+              className='block w-full max-w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'>
+              <option value='biological_child'>{t('biologicalChild')}</option>
+              <option value='adopted_child'>{t('adoptedChild')}</option>
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor='rel-note'
+            className='mb-1 block text-sm font-medium text-stone-600'>
+            {t('relationshipNote')}
+          </label>
+          <input
+            id='rel-note'
+            name='rel-note'
+            type='text'
+            placeholder={t('relationshipNotePlaceholder')}
+            maxLength={MAX_NOTE}
+            value={newRelNote}
+            onChange={(e) => onNoteChange(e.target.value)}
+            className='block w-full rounded-lg border border-stone-300 bg-white p-2 text-sm text-stone-900 placeholder-stone-500 transition-colors focus:border-amber-500 focus:ring-amber-500 sm:p-2.5'
+          />
         </div>
 
         <div className='flex gap-2 pt-2'>
@@ -257,6 +282,14 @@ export default function AddRelationshipForm({
             {t('cancel')}
           </button>
         </div>
+        {onCreateNew && (
+          <button
+            type='button'
+            onClick={onCreateNew}
+            className='text-sm font-medium text-amber-700 underline hover:text-amber-800'>
+            {t('createNewMember')}
+          </button>
+        )}
       </div>
     </div>
   )

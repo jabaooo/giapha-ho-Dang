@@ -237,6 +237,54 @@ describe('addRelationshipWithTargetSync', () => {
     expect(update?.payload).toEqual({ generation: 5, is_in_law: false })
   })
 
+  test('refuses spouses of different generations and saves nothing', async () => {
+    const { client, calls } = fakeSupabase(
+      respond((call) =>
+        call.table === 'persons' && !call.single
+          ? {
+              data: [
+                { id: 'me', generation: 4, birth_year: null },
+                { id: 'target', generation: 5, birth_year: null }
+              ]
+            }
+          : undefined
+      )
+    )
+    const error = await addRelationshipWithTargetSync(client, {
+      ...input,
+      direction: 'spouse'
+    }).catch((e) => e)
+    expect(error).toBeInstanceOf(RelationshipValidationError)
+    expect(error.code).toBe('spouseGenerationMismatch')
+    expect(calls.every((c) => c.op === 'select')).toBe(true)
+  })
+
+  test.each([
+    ['spouse', 4],
+    ['child', 3],
+    ['parent', 5]
+  ] as const)(
+    'fills in an unknown own generation when adding a %s',
+    async (direction, expected) => {
+      const { client, calls } = fakeSupabase(
+        respond((call) =>
+          call.table === 'persons' && call.single
+            ? { data: { generation: 4, is_in_law: false } }
+            : undefined
+        )
+      )
+      await addRelationshipWithTargetSync(client, {
+        ...input,
+        direction,
+        person: { ...person, generation: null }
+      })
+      const updates = calls.filter((c) => c.op === 'update')
+      expect(updates.map((c) => [c.payload, c.filters])).toEqual([
+        [{ generation: expected }, [['eq', 'id', 'me']]]
+      ])
+    }
+  )
+
   test('a failed target update is returned, not swallowed', async () => {
     const { client } = fakeSupabase(
       respond((call) =>
@@ -325,6 +373,46 @@ describe('createSpouseWithMarriage', () => {
     await expect(createSpouseWithMarriage(client, input)).rejects.toEqual(
       denied
     )
+  })
+
+  test('a woman who has a husband gets no new one', async () => {
+    const { client, calls } = fakeSupabase((call) =>
+      call.table === 'relationships'
+        ? { data: [{ person_a: 'h1', person_b: 'p1', type: 'marriage' }] }
+        : { data: { id: 's1' } }
+    )
+    const error = await createSpouseWithMarriage(client, {
+      ...input,
+      person: { id: 'p1', gender: 'female' } as Person
+    }).catch((e) => e)
+    expect(error).toBeInstanceOf(RelationshipValidationError)
+    expect(error.code).toBe('wifeAlreadyMarried')
+    expect(calls.every((c) => c.op === 'select')).toBe(true)
+  })
+
+  test('refuses a wife whose other husband is only in the marriage lookup', async () => {
+    const { client, calls } = fakeSupabase((call) => {
+      if (call.table === 'persons')
+        return {
+          data: [
+            { id: 'me', gender: 'male', birth_year: null },
+            { id: 'target', gender: 'female', birth_year: null }
+          ]
+        }
+      return call.filters.some(([op]) => op === 'or')
+        ? { data: [{ person_a: 'h1', person_b: 'target', type: 'marriage' }] }
+        : { data: [] }
+    })
+    const error = await addRelationshipWithTargetSync(client, {
+      personId: 'me',
+      selectedTargetId: 'target',
+      direction: 'spouse',
+      relType: 'marriage',
+      note: '',
+      person
+    }).catch((e) => e)
+    expect(error.code).toBe('wifeAlreadyMarried')
+    expect(calls.every((c) => c.op === 'select')).toBe(true)
   })
 
   test('a failed marriage insert removes the new person and rethrows', async () => {

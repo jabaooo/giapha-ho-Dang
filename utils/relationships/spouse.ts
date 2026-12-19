@@ -3,7 +3,10 @@ import { SupabaseClient } from '@supabase/supabase-js'
 import { Person } from '@/types'
 import { checkTextLength, MAX_NAME, MAX_NOTE } from '@/utils/limits'
 import { memberSearchCache } from '@/utils/memberSearchCache'
-import { RelationshipValidationError } from '@/utils/relationshipValidation'
+import {
+  isMarriedWoman,
+  RelationshipValidationError
+} from '@/utils/relationshipValidation'
 import { PersonNotCreatedError, PersonOrphanedError } from '@/utils/writeErrors'
 
 import { parseBirthYear, validateChildRow } from './bulkChildren'
@@ -20,7 +23,8 @@ export interface SpouseInput {
 // marriage. Returns the new spouse's ID; throws on failure. Nothing is saved
 // when the name or note is over the backup limits (TextTooLongError) or the
 // birth year is not a whole number from 1 to the current year
-// (RelationshipValidationError, same rules as adding children). When the
+// (RelationshipValidationError, same rules as adding children), or `person` is
+// a woman who already has a husband (same error class). When the
 // marriage cannot be saved the new person is removed again and the database
 // error is thrown; if that removal fails too, PersonOrphanedError says the
 // person was left without the marriage.
@@ -37,6 +41,17 @@ export async function createSpouseWithMarriage(
   const yearError = validateChildRow({ birthYear, birthOrder: '' })
   if (yearError) throw new RelationshipValidationError(yearError)
   const year = parseBirthYear(birthYear)
+
+  if (person.gender === 'female') {
+    const { data: marriages, error } = await supabase
+      .from('relationships')
+      .select('person_a, person_b, type')
+      .eq('type', 'marriage')
+      .or(`person_a.eq.${person.id},person_b.eq.${person.id}`)
+    if (error) throw error
+    if (isMarriedWoman(person, marriages ?? []))
+      throw new RelationshipValidationError('wifeAlreadyMarried')
+  }
 
   const newSpouseGender =
     person.gender === 'male'

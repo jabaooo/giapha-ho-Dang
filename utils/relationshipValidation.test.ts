@@ -144,6 +144,73 @@ describe('validateRelationship', () => {
   })
 })
 
+describe('marriage rules', () => {
+  const of = (id: string, gender: string): DatedPerson => ({
+    ...person(id, null),
+    gender
+  })
+  const people = [
+    of('man', 'male'),
+    of('man2', 'male'),
+    of('woman', 'female'),
+    of('woman2', 'female'),
+    of('other', 'other')
+  ]
+  const marriage = (person_a: string, person_b: string) => ({
+    person_a,
+    person_b,
+    type: 'marriage'
+  })
+  const check = (a: string, b: string, links: RelationshipLink[] = []) =>
+    validateRelationship(people, links, marriage(a, b))
+
+  test('spouses must be of different genders', () => {
+    expect(check('man', 'man2')).toBe('sameGenderSpouse')
+    expect(check('woman', 'woman2')).toBe('sameGenderSpouse')
+    expect(check('man', 'woman')).toBeNull()
+    expect(check('man', 'other')).toBeNull()
+  })
+
+  test('a wife has one husband, a husband may have several wives', () => {
+    const links = [marriage('man', 'woman')]
+    expect(check('man2', 'woman', links)).toBe('wifeAlreadyMarried')
+    expect(check('woman', 'man2', links)).toBe('wifeAlreadyMarried')
+    expect(check('man', 'woman2', links)).toBeNull()
+  })
+})
+
+describe('generations', () => {
+  const at = (id: string, generation: number | null): DatedPerson => ({
+    ...person(id, null),
+    generation
+  })
+  const check = (a: number | null, b: number | null, type: string) =>
+    validateRelationship([at('a', a), at('b', b)], [], {
+      person_a: 'a',
+      person_b: 'b',
+      type
+    })
+
+  test('spouses must be of the same generation', () => {
+    expect(check(1, 1, 'marriage')).toBeNull()
+    expect(check(1, 2, 'marriage')).toBe('spouseGenerationMismatch')
+  })
+
+  test('a child must be one generation below the parent', () => {
+    for (const type of ['biological_child', 'adopted_child']) {
+      expect(check(1, 2, type)).toBeNull()
+      expect(check(1, 1, type)).toBe('childGenerationMismatch')
+      expect(check(1, 3, type)).toBe('childGenerationMismatch')
+      expect(check(2, 1, type)).toBe('childGenerationMismatch')
+    }
+  })
+
+  test('an unknown generation is accepted', () => {
+    expect(check(null, 2, 'marriage')).toBeNull()
+    expect(check(1, null, 'biological_child')).toBeNull()
+  })
+})
+
 describe('compareBirthDates', () => {
   test('uses only the precision both dates have', () => {
     expect(

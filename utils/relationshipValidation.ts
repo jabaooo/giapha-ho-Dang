@@ -8,6 +8,10 @@ export type RelationshipValidationCode =
   | 'cycle'
   | 'childOlderThanParent'
   | 'motherDiedBeforeBirth'
+  | 'sameGenderSpouse'
+  | 'wifeAlreadyMarried'
+  | 'spouseGenerationMismatch'
+  | 'childGenerationMismatch'
   | 'invalidBirthYear'
   | 'birthYearInFuture'
   | 'invalidBirthOrder'
@@ -25,6 +29,8 @@ export interface DatedPerson {
   death_year?: number | null
   death_month?: number | null
   death_day?: number | null
+  /** Only read by the generation check. */
+  generation?: number | null
 }
 
 /** A relationship row: for child types `person_a` is the parent. */
@@ -171,10 +177,48 @@ function hasTooManyParents(
   )
 }
 
+/** Both are men or both are women; an unknown or other gender never counts. */
+export function isSameGender(
+  a: Pick<DatedPerson, 'gender'>,
+  b: Pick<DatedPerson, 'gender'>
+): boolean {
+  return (a.gender === 'male' || a.gender === 'female') && a.gender === b.gender
+}
+
+/** A man may have several wives, a woman only one husband. */
+export function isMarriedWoman(
+  person: Pick<DatedPerson, 'id' | 'gender'>,
+  relationships: RelationshipLink[]
+): boolean {
+  return (
+    person.gender === 'female' &&
+    relationships.some(
+      (r) =>
+        r.type === 'marriage' &&
+        (r.person_a === person.id || r.person_b === person.id)
+    )
+  )
+}
+
+/**
+ * Spouses must be of the same generation and a child exactly one below the
+ * parent (`a` is the parent). An unknown generation is never a mismatch.
+ */
+export function generationMismatch(
+  type: string,
+  a: Pick<DatedPerson, 'generation'>,
+  b: Pick<DatedPerson, 'generation'>
+): 'spouseGenerationMismatch' | 'childGenerationMismatch' | null {
+  if (a.generation == null || b.generation == null) return null
+  if (type === 'marriage')
+    return a.generation === b.generation ? null : 'spouseGenerationMismatch'
+  return b.generation === a.generation + 1 ? null : 'childGenerationMismatch'
+}
+
 /**
  * Checks a relationship before it is saved. `persons` needs at least the two
  * people of the candidate (a missing one skips the date check);
- * `relationships` needs the existing marriages between them and the parent
+ * `relationships` needs every marriage of the two people and the parent
  * links below the candidate child. Returns the first problem, or null.
  */
 export function validateRelationship(
@@ -192,7 +236,17 @@ export function validateRelationship(
         ((r.person_a === a && r.person_b === b) ||
           (r.person_a === b && r.person_b === a))
     )
-    return married ? 'duplicateSpouse' : null
+    if (married) return 'duplicateSpouse'
+    const spouseA = persons.find((p) => p.id === a)
+    const spouseB = persons.find((p) => p.id === b)
+    if (!spouseA || !spouseB) return null
+    if (isSameGender(spouseA, spouseB)) return 'sameGenderSpouse'
+    if (
+      isMarriedWoman(spouseA, relationships) ||
+      isMarriedWoman(spouseB, relationships)
+    )
+      return 'wifeAlreadyMarried'
+    return generationMismatch(type, spouseA, spouseB)
   }
 
   if (!isParentChildType(type)) return null
@@ -224,6 +278,7 @@ export function validateRelationship(
       checkParentDeath(parent, child) === 'motherDiedBeforeBirth'
     )
       return 'motherDiedBeforeBirth'
+    return generationMismatch(type, parent, child)
   }
   return null
 }
@@ -474,6 +529,10 @@ const ERROR_KEYS: Record<RelationshipValidationCode, TranslationKey> = {
   motherDiedBeforeBirth: 'relationshipMotherDiedBeforeBirth',
   duplicateParent: 'relationshipDuplicateParent',
   tooManyParents: 'relationshipTooManyParents',
+  sameGenderSpouse: 'relationshipSameGenderSpouse',
+  wifeAlreadyMarried: 'relationshipWifeAlreadyMarried',
+  spouseGenerationMismatch: 'relationshipSpouseGenerationMismatch',
+  childGenerationMismatch: 'relationshipChildGenerationMismatch',
   invalidBirthYear: 'relationshipInvalidBirthYear',
   birthYearInFuture: 'relationshipBirthYearInFuture',
   invalidBirthOrder: 'relationshipInvalidBirthOrder'

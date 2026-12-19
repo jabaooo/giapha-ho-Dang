@@ -36,6 +36,7 @@ function header(canEdit: boolean, isEditing = false) {
       person={{ id, full_name: 'Nguyễn Văn A' } as Person}
       onBack={noop}
       onStartEdit={noop}
+      onDeleted={noop}
       onClose={noop}
     />
   )
@@ -62,6 +63,7 @@ describe('member modal header', () => {
     expect(html).toContain(`href="${treeHref}"`)
     expect(html).not.toContain(`href="/dashboard/members/${id}"`)
     expect(html).not.toContain('Chỉnh sửa thành viên')
+    expect(html).not.toContain('Xoá hồ sơ')
   })
 
   test('editors get the tree link next to view and edit', () => {
@@ -69,9 +71,11 @@ describe('member modal header', () => {
     expect(html).toContain(`href="${treeHref}"`)
     expect(html).toContain(`href="/dashboard/members/${id}"`)
     expect(html).toContain('Chỉnh sửa thành viên')
+    expect(html).toContain('aria-label="Xoá hồ sơ"')
   })
 
-  test('no tree link while editing', () => {
+  test('no tree link or delete button while editing', () => {
     expect(header(true, true)).not.toContain('view=tree')
+    expect(header(true, true)).not.toContain('Xoá hồ sơ')
   })
 })

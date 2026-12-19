@@ -12,6 +12,7 @@ import {
   useState
 } from 'react'
 
+import DeleteMemberAction from '@/components/member/DeleteMemberAction'
 import {
   CreatePanel,
   DetailPanel,
@@ -35,6 +36,7 @@ export function ModalHeaderActions({
   person,
   onBack,
   onStartEdit,
+  onDeleted,
   onClose
 }: {
   isEditing: boolean
@@ -42,6 +44,7 @@ export function ModalHeaderActions({
   person: Person | null
   onBack: () => void
   onStartEdit: () => void
+  onDeleted: () => void
   onClose: () => void
 }) {
   const { t } = useI18n()
@@ -76,6 +79,7 @@ export function ModalHeaderActions({
                   <Edit2 className='size-4' />
                   <span className='hidden sm:inline'>{t('editMember')}</span>
                 </button>
+                <DeleteMemberAction person={person} onDeleted={onDeleted} />
               </>
             )}
           </>
@@ -309,6 +313,11 @@ export default function MemberDetailModal() {
     }, 100)
   }
 
+  const handleDeleted = () => {
+    closeModal()
+    router.refresh()
+  }
+
   // initialData for MemberForm — merge public + private
   const formInitialData = shownPerson
     ? { ...shownPerson, ...(privateData ?? {}) }
@@ -354,6 +363,7 @@ export default function MemberDetailModal() {
               person={shownPerson}
               onBack={() => setIsEditing(false)}
               onStartEdit={() => setIsEditing(true)}
+              onDeleted={handleDeleted}
               onClose={closeModal}
             />
 

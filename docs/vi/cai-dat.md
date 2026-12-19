@@ -46,12 +46,12 @@ Thêm trong Vercel → project → **Settings → Environment Variables**, rồi
 1. Tạo tài khoản miễn phí tại https://vercel.com nếu chưa có (khuyên dùng đăng ký bằng tài khoản GitHub cho nhanh).
 2. Nhấn nút Deploy bên trên.
 3. Điền các biến môi trường đã lưu ở **bước 1**:
-   - `SITE_NAME` = tên site hiện ở tiêu đề và trang giới thiệu (mặc định `Gia Phả OS`)
+   - `SITE_NAME` = tên site hiện ở tiêu đề (mặc định `Gia Phả OS`)
    - `SHORT_NAME` = tên ngắn dưới biểu tượng khi thêm vào màn hình chính (mặc định `Gia Phả`)
    - `NEXT_PUBLIC_SUPABASE_URL` = `Project URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` = `Publishable key` (hoặc key `anon` trong **Legacy API Keys**)
    - `NEXT_PUBLIC_DISABLE_SSO` = `false` để bật SSO; đặt `true` để ẩn SSO khi chưa cấu hình
-   - `APP_URL` = URL public của ứng dụng, ví dụ `https://your-domain.vercel.app` (dùng cho email duyệt tài khoản, link chia sẻ Open Graph, dữ liệu có cấu trúc JSON-LD ở trang chủ và giới thiệu, `sitemap.xml` và `robots.txt`; chỉ lấy phần gốc: thiếu `https://` sẽ tự thêm, đường dẫn phía sau bị bỏ; nếu bỏ trống hoặc không phải địa chỉ http(s), trên Vercel sẽ dùng domain production). Ảnh chia sẻ mạng xã hội là `public/og-image.png` (1200×630), có thể thay bằng ảnh của dòng họ bạn.
+   - `APP_URL` = URL public của ứng dụng, ví dụ `https://your-domain.vercel.app` (dùng cho email duyệt tài khoản, link chia sẻ Open Graph, dữ liệu có cấu trúc JSON-LD ở trang chủ, `sitemap.xml` và `robots.txt`; chỉ lấy phần gốc: thiếu `https://` sẽ tự thêm, đường dẫn phía sau bị bỏ; nếu bỏ trống hoặc không phải địa chỉ http(s), trên Vercel sẽ dùng domain production). Ảnh chia sẻ mạng xã hội là `public/og-image.png` (1200×630), có thể thay bằng ảnh của dòng họ bạn.
    - `SUPABASE_SERVICE_ROLE_KEY` = **Secret key** trong **Project Settings → API Keys → Secret keys**. Nếu project dùng giao diện cũ, vào tab **Legacy API Keys** và copy key `service_role`. Đây là key có quyền cao, chỉ lưu ở Vercel server environment; tuyệt đối không dùng publishable/anon key cho biến này và không đặt tên biến với tiền tố `NEXT_PUBLIC_`.
    - `SUPABASE_DB_URL` = PostgreSQL connection string trong **Project Settings → Database → Connection Pooling** (Session mode, chỉ lưu ở Vercel server environment). Biến này cho phép trang `/setup` tự cài database và admin chạy migration ngay trong Dashboard.
    - `RESEND_API_KEY` = API key của [Resend](https://resend.com)

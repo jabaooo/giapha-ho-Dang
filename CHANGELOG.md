@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Admins and editors can delete a member from the dialog opened on the tree (also on the list, mind map, bubble map and events page), even when the member still has relationships: the confirmation says how many relationships are removed and warns when children may be separated from the tree.
+
+### Changed
+
+- Family section: a "+" next to each group (parents, spouse, children) replaces the three add buttons at the bottom. It opens one form with that relationship chosen; find and pick a member already in the tree, so no second profile is created; creating a new person is a separate link in the form.
+- Spouses must be of different genders, and a woman who has a husband cannot get another one (a man may have several wives). A biological child with a father is no longer offered to another man, likewise for mothers.
+- Spouses must be of the same generation and a child exactly one generation below the parent: the lists show only members who fit, and other links are refused. Members without a generation can be linked and get the matching one.
+
+### Fixed
+
+- Scrolling with the mouse wheel over a focused number field (dates, generation, birth order) no longer changes its value; the page scrolls instead.
+- Day and month fields take at most two digits.
+
+### Removed
+
+- The about page (`/about`) and its links in the account menu, on the dashboard and on the sign-in page.
+- The footer (project credit and disclaimer) on every page.
+
 ## [2.8.0] - 2026-11-22
 
 ### Added

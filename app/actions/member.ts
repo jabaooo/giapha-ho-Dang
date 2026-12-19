@@ -15,7 +15,16 @@ import { getProfile, getSupabase, getUser } from '@/utils/supabase/queries'
 import { isUuid } from '@/utils/uuid'
 import { PersonNotDeletedError } from '@/utils/writeErrors'
 
-export async function deleteMemberProfile(memberId: string) {
+interface DeleteAccess {
+  supabase: Awaited<ReturnType<typeof getSupabase>>
+  t: Awaited<ReturnType<typeof getServerTranslations>>['t']
+}
+
+// Who may delete a member: an active admin or editor. Nothing is queried
+// for anyone else.
+async function authorizeMemberDelete(
+  memberId: string
+): Promise<DeleteAccess | { error: string }> {
   const [user, { t }] = await Promise.all([getUser(), getServerTranslations()])
 
   if (!user) {
@@ -37,6 +46,47 @@ export async function deleteMemberProfile(memberId: string) {
     }
   }
 
+  return { supabase, t }
+}
+
+/** Deletes the row, then its avatar file; returns the error text, if any. */
+async function removeMember({ supabase, t }: DeleteAccess, memberId: string) {
+  try {
+    await deleteMember(supabase, memberId)
+    return null
+  } catch (err) {
+    if (err instanceof PersonNotDeletedError) {
+      return t('memberDeleteAccessDenied')
+    }
+    console.error('Error deleting person:', err)
+    return t('memberDeleteError')
+  }
+}
+
+/**
+ * Deletes a member together with their relationships (`ON DELETE CASCADE`, so
+ * one statement does both). The caller has shown what gets unlinked. Returns
+ * instead of redirecting, so the tree keeps its view and root.
+ */
+export async function deleteLinkedMember(
+  memberId: string
+): Promise<{ success: true } | { error: string }> {
+  const access = await authorizeMemberDelete(memberId)
+  if ('error' in access) return access
+
+  const error = await removeMember(access, memberId)
+  if (error) return { error }
+
+  revalidatePath('/dashboard/members')
+  return { success: true }
+}
+
+export async function deleteMemberProfile(memberId: string) {
+  // 1. Check access
+  const access = await authorizeMemberDelete(memberId)
+  if ('error' in access) return access
+  const { supabase, t } = access
+
   // 2. Check for existing relationships
   const { data: relationships, error: relationshipError } = await supabase
     .from('relationships')
@@ -56,15 +106,8 @@ export async function deleteMemberProfile(memberId: string) {
   }
 
   // 3. Delete the member row, then its avatar file
-  try {
-    await deleteMember(supabase, memberId)
-  } catch (err) {
-    if (err instanceof PersonNotDeletedError) {
-      return { error: t('memberDeleteAccessDenied') }
-    }
-    console.error('Error deleting person:', err)
-    return { error: t('memberDeleteError') }
-  }
+  const error = await removeMember(access, memberId)
+  if (error) return { error }
 
   // 4. Revalidate and redirect
   revalidatePath('/dashboard/members')

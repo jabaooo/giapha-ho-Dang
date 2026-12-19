@@ -6,6 +6,7 @@ import { Settings2 } from 'lucide-react'
 import { inputClasses } from '@/components/member/memberFormStyles'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Gender } from '@/types'
+import { twoDigitNumber } from '@/utils/dateInput'
 import { MAX_NAME, MAX_NOTE } from '@/utils/limits'
 
 interface MemberGeneralFieldsProps {
@@ -253,9 +254,7 @@ export default function MemberGeneralFields({
             min='1'
             max='31'
             value={birthDay}
-            onChange={(e) =>
-              onBirthDayChange(e.target.value ? Number(e.target.value) : '')
-            }
+            onChange={(e) => onBirthDayChange(twoDigitNumber(e.target.value))}
             className={inputClasses}
           />
           <input
@@ -266,9 +265,7 @@ export default function MemberGeneralFields({
             min='1'
             max='12'
             value={birthMonth}
-            onChange={(e) =>
-              onBirthMonthChange(e.target.value ? Number(e.target.value) : '')
-            }
+            onChange={(e) => onBirthMonthChange(twoDigitNumber(e.target.value))}
             className={inputClasses}
           />
           <input

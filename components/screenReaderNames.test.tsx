@@ -46,6 +46,29 @@ describe('screen readers hear each person once, with gender', () => {
     expect(html).toContain('role="img" aria-label="Nam"')
   })
 
+  test('relationship list: editors get a named add button per group', () => {
+    const list = (canEdit: boolean) =>
+      render(
+        <RelationshipList
+          relationships={[]}
+          isAdmin={false}
+          canEdit={canEdit}
+          onPersonClick={noop}
+          onDelete={noop}
+          onAdd={noop}
+          form={{ group: 'spouse', content: 'FORM' }}
+        />
+      )
+    const html = list(true)
+    for (const group of ['Bố / Mẹ', 'Vợ / Chồng', 'Con cái'])
+      expect(html).toContain(`aria-label="Thêm quan hệ: ${group}"`)
+    expect(html).not.toContain('Con dâu')
+    // The form shows between its own group and the next one
+    expect(html.indexOf('FORM')).toBeGreaterThan(html.indexOf('Vợ / Chồng'))
+    expect(html.indexOf('FORM')).toBeLessThan(html.indexOf('Con cái'))
+    expect(list(false)).toBe('')
+  })
+
   test('relationship list: photo is decorative', () => {
     const html = render(
       <RelationshipList

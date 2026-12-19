@@ -38,8 +38,9 @@ export async function deleteRelationship(
 }
 
 // Inserts a relationship between the current person and a target, then
-// auto-fills the target's generation/is_in_law when still unset. Throws when
-// the relationship itself is not saved.
+// auto-fills the target's generation/is_in_law, and the person's own generation
+// from the target, when still unset. Throws when the relationship itself is not
+// saved.
 export async function addRelationshipWithTargetSync(
   supabase: SupabaseClient,
   input: NewRelationshipInput
@@ -103,37 +104,52 @@ async function loadRelationshipContext(
   const pair = [candidate.person_a, candidate.person_b]
 
   const isParentLink = candidate.type !== 'marriage'
-  const [personsResult, betweenResult, parentsResult] = await Promise.all([
-    supabase
-      .from('persons')
-      .select(
-        'id, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day'
-      )
-      .in('id', pair),
-    supabase
-      .from('relationships')
-      .select('person_a, person_b, type')
-      .in('person_a', pair)
-      .in('person_b', pair),
-    // Existing biological parents of the child, for the two-parent check;
-    // of both spouses for a marriage, for the sibling check.
-    isParentLink
-      ? supabase
-          .from('relationships')
-          .select('person_a, person_b, type')
-          .eq('person_b', candidate.person_b)
-          .eq('type', 'biological_child')
-      : supabase
-          .from('relationships')
-          .select('person_a, person_b, type')
-          .in('person_b', pair)
-          .eq('type', 'biological_child')
-  ])
+  const [personsResult, betweenResult, parentsResult, marriagesResult] =
+    await Promise.all([
+      supabase
+        .from('persons')
+        .select(
+          'id, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, generation'
+        )
+        .in('id', pair),
+      supabase
+        .from('relationships')
+        .select('person_a, person_b, type')
+        .in('person_a', pair)
+        .in('person_b', pair),
+      // Existing biological parents of the child, for the two-parent check;
+      // of both spouses for a marriage, for the sibling check.
+      isParentLink
+        ? supabase
+            .from('relationships')
+            .select('person_a, person_b, type')
+            .eq('person_b', candidate.person_b)
+            .eq('type', 'biological_child')
+        : supabase
+            .from('relationships')
+            .select('person_a, person_b, type')
+            .in('person_b', pair)
+            .eq('type', 'biological_child'),
+      // Marriages of both people, for the one-husband check.
+      isParentLink
+        ? null
+        : supabase
+            .from('relationships')
+            .select('person_a, person_b, type')
+            .eq('type', 'marriage')
+            .or(
+              `person_a.in.(${pair.join(',')}),person_b.in.(${pair.join(',')})`
+            )
+    ])
   if (personsResult.error) throw personsResult.error
   if (betweenResult.error) throw betweenResult.error
   if (parentsResult.error) throw parentsResult.error
+  if (marriagesResult?.error) throw marriagesResult.error
 
-  const relationships: RelationshipLink[] = [...(betweenResult.data ?? [])]
+  const relationships: RelationshipLink[] = [
+    ...(betweenResult.data ?? []),
+    ...(marriagesResult?.data ?? [])
+  ]
   const persons: DatedPerson[] = [...(personsResult.data ?? [])]
 
   // Other parents of the child: their gender decides a second same-gender one.
@@ -202,6 +218,18 @@ async function autoUpdateTargetProperties(
       .eq('id', selectedTargetId)
       .single()
     if (selectError) return errorMessage(selectError)
+
+    if (person.generation == null && targetPerson?.generation != null) {
+      // Adding a child makes this person the parent, one generation up.
+      const offset = direction === 'child' ? -1 : direction === 'parent' ? 1 : 0
+      const { data: updated, error: updateError } = await supabase
+        .from('persons')
+        .update({ generation: targetPerson.generation + offset })
+        .eq('id', person.id)
+        .select('id')
+      if (updateError) return errorMessage(updateError)
+      if (!updated || updated.length === 0) return new PersonNotUpdatedError()
+    }
 
     if (
       targetPerson &&

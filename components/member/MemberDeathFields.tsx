@@ -6,6 +6,7 @@ import { AlertCircle } from 'lucide-react'
 import { inputClasses } from '@/components/member/memberFormStyles'
 import { CheckboxIcon } from '@/components/member/MemberGeneralFields'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { twoDigits } from '@/utils/dateInput'
 import { MAX_NOTE } from '@/utils/limits'
 import { hasLeapMonth } from '@/utils/memberFormHelpers'
 
@@ -97,7 +98,9 @@ export default function MemberDeathFields({
                     min='1'
                     max='30'
                     value={deathLunarDay}
-                    onChange={(e) => onLunarChange('day', e.target.value)}
+                    onChange={(e) =>
+                      onLunarChange('day', twoDigits(e.target.value))
+                    }
                     className={inputClasses}
                   />
                   <input
@@ -108,7 +111,9 @@ export default function MemberDeathFields({
                     min='1'
                     max='12'
                     value={deathLunarMonth}
-                    onChange={(e) => onLunarChange('month', e.target.value)}
+                    onChange={(e) =>
+                      onLunarChange('month', twoDigits(e.target.value))
+                    }
                     className={inputClasses}
                   />
                   <input
@@ -157,7 +162,9 @@ export default function MemberDeathFields({
                     min='1'
                     max='31'
                     value={deathDay}
-                    onChange={(e) => onSolarChange('day', e.target.value)}
+                    onChange={(e) =>
+                      onSolarChange('day', twoDigits(e.target.value))
+                    }
                     className={inputClasses}
                   />
                   <input
@@ -168,7 +175,9 @@ export default function MemberDeathFields({
                     min='1'
                     max='12'
                     value={deathMonth}
-                    onChange={(e) => onSolarChange('month', e.target.value)}
+                    onChange={(e) =>
+                      onSolarChange('month', twoDigits(e.target.value))
+                    }
                     className={inputClasses}
                   />
                   <input

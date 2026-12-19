@@ -3,6 +3,7 @@
 import { AlertCircle, CalendarIcon, Moon, Sun } from 'lucide-react'
 
 import { useI18n } from '@/lib/i18n/useI18n'
+import { twoDigitNumber } from '@/utils/dateInput'
 import { hasLeapMonth } from '@/utils/memberFormHelpers'
 
 const inputClasses =
@@ -102,9 +103,7 @@ export default function EventDateFields({
               min='1'
               max='30'
               value={lunarDay}
-              onChange={(e) =>
-                onLunarDayChange(e.target.value ? Number(e.target.value) : '')
-              }
+              onChange={(e) => onLunarDayChange(twoDigitNumber(e.target.value))}
               className={inputClasses}
             />
             <input
@@ -115,7 +114,7 @@ export default function EventDateFields({
               max='12'
               value={lunarMonth}
               onChange={(e) =>
-                onLunarMonthChange(e.target.value ? Number(e.target.value) : '')
+                onLunarMonthChange(twoDigitNumber(e.target.value))
               }
               className={inputClasses}
             />

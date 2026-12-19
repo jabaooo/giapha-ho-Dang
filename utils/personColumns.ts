@@ -9,7 +9,7 @@ export const PERSON_LIST_COLUMNS =
 
 /** Columns of the relationship picker's name list. */
 export const PERSON_PICKER_COLUMNS =
-  'id, full_name, gender, birth_year, birth_month, birth_day, other_names'
+  'id, full_name, gender, birth_year, birth_month, birth_day, other_names, generation'
 
 /**
  * Relationship columns the members and lineage views read: only the links.
